@@ -1,0 +1,265 @@
+﻿<Window x:Class="InterpolationLab.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Інтерполяція даних"
+        Height="760"
+        Width="1050">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter
+            x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer Grid.Column="0"
+                      Margin="0,0,15,0"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Інтерполяція функції"
+                           FontSize="22"
+                           FontWeight="Bold" />
+
+                <TextBlock Text="y = sin(x)"
+                           FontSize="18"
+                           Margin="0,0,0,20" />
+
+                <TextBlock Text="Крок опорних точок h₁:"
+                           FontSize="16" />
+
+                <TextBox Text="{Binding SourceStep,
+                                        UpdateSourceTrigger=LostFocus,
+                                        ConverterCulture=en-US,
+                                        ValidatesOnExceptions=True}"
+                         FontSize="16"
+                         Padding="6"
+                         Margin="0,5,0,0" />
+
+                <TextBlock Text="Наприклад: 0.5"
+                           Foreground="Gray"
+                           Margin="0,3,0,15" />
+
+                <TextBlock Text="Крок побудови кривих h₂:"
+                           FontSize="16" />
+
+                <TextBox Text="{Binding ResultStep,
+                                        UpdateSourceTrigger=LostFocus,
+                                        ConverterCulture=en-US,
+                                        ValidatesOnExceptions=True}"
+                         FontSize="16"
+                         Padding="6"
+                         Margin="0,5,0,0" />
+
+                <TextBlock Text="Наприклад: 0.02"
+                           Foreground="Gray"
+                           Margin="0,3,0,5" />
+
+                <TextBlock Text="h₂ має бути меншим за h₁."
+                           Foreground="Gray"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,15" />
+
+                <Button Content="Побудувати графіки"
+                        Command="{Binding BuildCommand}"
+                        FontSize="16"
+                        Padding="10"
+                        Margin="0,0,0,10" />
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="Crimson"
+                           TextWrapping="Wrap"
+                           FontSize="15"
+                           Margin="0,0,0,20" />
+
+                <TextBlock Text="Показати на графіку"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Margin="0,0,0,8" />
+
+                <CheckBox Content="Опорні точки"
+                          IsChecked="{Binding ShowSourceData}"
+                          FontSize="16"
+                          Margin="0,4" />
+
+                <CheckBox Content="Лінійна інтерполяція"
+                          IsChecked="{Binding ShowLinear}"
+                          FontSize="16"
+                          Margin="0,4" />
+
+                <CheckBox Content="Інтерполяція Ерміта"
+                          IsChecked="{Binding ShowHermite}"
+                          FontSize="16"
+                          Margin="0,4" />
+
+                <CheckBox Content="Точна функція sin(x)"
+                          IsChecked="{Binding ShowReference}"
+                          FontSize="16"
+                          Margin="0,4" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    Background="White">
+
+                <Viewbox Stretch="Uniform">
+                    <Canvas Width="700"
+                            Height="400"
+                            Background="White"
+                            ClipToBounds="True">
+
+                        <Line X1="40" Y1="200"
+                              X2="660" Y2="200"
+                              Stroke="LightGray"
+                              StrokeThickness="1" />
+
+                        <Line X1="40" Y1="40"
+                              X2="40" Y2="360"
+                              Stroke="LightGray"
+                              StrokeThickness="1" />
+
+                        <TextBlock Canvas.Left="665"
+                                   Canvas.Top="202"
+                                   Text="x"
+                                   Foreground="Gray" />
+
+                        <TextBlock Canvas.Left="45"
+                                   Canvas.Top="42"
+                                   Text="y"
+                                   Foreground="Gray" />
+
+                        <Polyline Points="{Binding ReferencePoints}"
+                                  Stroke="Gray"
+                                  StrokeThickness="2"
+                                  StrokeDashArray="3 2"
+                                  Visibility="{Binding ShowReference,
+                                      Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <Polyline Points="{Binding SupportPoints}"
+                                  Stroke="Orange"
+                                  StrokeThickness="2"
+                                  StrokeDashArray="6 4"
+                                  Visibility="{Binding ShowSourceData,
+                                      Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <Polyline Points="{Binding LinearPoints}"
+                                  Stroke="DodgerBlue"
+                                  StrokeThickness="2"
+                                  StrokeLineJoin="Round"
+                                  Visibility="{Binding ShowLinear,
+                                      Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <Polyline Points="{Binding HermitePoints}"
+                                  Stroke="Crimson"
+                                  StrokeThickness="2"
+                                  StrokeLineJoin="Round"
+                                  Visibility="{Binding ShowHermite,
+                                      Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </Canvas>
+                </Viewbox>
+            </Border>
+
+            <WrapPanel Grid.Row="1"
+                       Margin="0,8,0,0">
+                <TextBlock Text="— точна sin(x)"
+                           Foreground="Gray"
+                           Margin="0,0,18,0" />
+
+                <TextBlock Text="— опорні точки"
+                           Foreground="Orange"
+                           Margin="0,0,18,0" />
+
+                <TextBlock Text="— лінійна"
+                           Foreground="DodgerBlue"
+                           Margin="0,0,18,0" />
+
+                <TextBlock Text="— Ерміт"
+                           Foreground="Crimson" />
+            </WrapPanel>
+
+            <TextBlock Grid.Row="2"
+                       Text="Абсолютна похибка"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Margin="0,18,0,5" />
+
+            <Border Grid.Row="3"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    Background="White">
+
+                <Viewbox Stretch="Uniform">
+                    <Canvas Width="700"
+                            Height="180"
+                            Background="White"
+                            ClipToBounds="True">
+
+                        <Line X1="40" Y1="140"
+                              X2="660" Y2="140"
+                              Stroke="LightGray"
+                              StrokeThickness="1" />
+
+                        <Line X1="40" Y1="40"
+                              X2="40" Y2="140"
+                              Stroke="LightGray"
+                              StrokeThickness="1" />
+
+                        <TextBlock Canvas.Left="45"
+                                   Canvas.Top="18"
+                                   Text="похибка"
+                                   Foreground="Gray" />
+
+                        <TextBlock Canvas.Left="665"
+                                   Canvas.Top="142"
+                                   Text="x"
+                                   Foreground="Gray" />
+
+                        <Polyline Points="{Binding LinearErrorPoints}"
+                                  Stroke="DodgerBlue"
+                                  StrokeThickness="2"
+                                  Visibility="{Binding ShowLinear,
+                                      Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <Polyline Points="{Binding HermiteErrorPoints}"
+                                  Stroke="Crimson"
+                                  StrokeThickness="2"
+                                  Visibility="{Binding ShowHermite,
+                                      Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </Canvas>
+                </Viewbox>
+            </Border>
+
+            <WrapPanel Grid.Row="4"
+                       Margin="0,8,0,0">
+                <TextBlock Text="— лінійна"
+                           Foreground="DodgerBlue"
+                           Margin="0,0,15,0" />
+
+                <TextBlock Text="{Binding MaxLinearError}"
+                           Foreground="DodgerBlue"
+                           Margin="0,0,25,0" />
+
+                <TextBlock Text="— Ерміт"
+                           Foreground="Crimson"
+                           Margin="0,0,15,0" />
+
+                <TextBlock Text="{Binding MaxHermiteError}"
+                           Foreground="Crimson" />
+            </WrapPanel>
+        </Grid>
+    </Grid>
+</Window>
